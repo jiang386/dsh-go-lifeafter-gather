@@ -44,7 +44,7 @@ async function fixture(t) {
   async function rawCall(args) {
     return executeModelToolFixture(ctx, {
       callId: `call-${++sequence}`,
-      name: 'lifeafter_gather',
+      name: 'kimi_lifeafter_gather',
       arguments: args,
       signal: new AbortController().signal,
       agent,
@@ -81,6 +81,36 @@ test('官方 ToolRuntime + 真实 Session 完成采集闭环并写入事件', as
   const restored = new SessionGatherStore().status(session)
   assert.equal(restored.status, 'completed')
   assert.equal(restored.items[0].current, 2)
+})
+
+test('官方 ToolRuntime 接受自动模式的 plan、ui 和持久化字段', async (t) => {
+  const { call } = await fixture(t)
+  const started = await call({
+    operation: 'start',
+    items: [{ name: '木头', target: 1, route: [{ type: 'tap', x: 10, y: 20 }] }],
+    autopilot: {
+      app: 'com.netease.mrzh',
+      role: 'solo',
+      startupRoute: [{ type: 'plan' }],
+      recoveryRoute: [{ type: 'screen' }],
+    },
+  })
+  assert.equal(started.autopilot, true)
+  assert.equal(started.phase, 'startup')
+  assert.equal(started.action.kind, 'plan')
+  const waitingTap = await call({
+    operation: 'report', runId: started.runId, token: started.action.token, ok: true,
+    observation: 's41', ui: { state: 'ready' }, planned: [{ type: 'tap', x: 10, y: 20 }],
+  })
+  assert.equal(waitingTap.action.kind, 'screen')
+  const tap = await call({
+    operation: 'report', runId: started.runId, token: waitingTap.action.token, ok: true, observation: 's42',
+  })
+  const done = await call({
+    operation: 'report', runId: started.runId, token: tap.action.token, ok: true,
+    observed: [{ name: '木头', count: 1 }],
+  })
+  assert.equal(done.status, 'completed')
 })
 
 test('真实 Session 跨实例恢复使旧动作失效，确认后重新取图', async (t) => {
@@ -217,6 +247,57 @@ test('官方 JSONL 真实落盘，关闭重开后安全恢复并完成清单', a
     ['start', 'report', 'report', 'recover', 'resume', 'report', 'report'],
   )
   await thirdData.flush()
+  await thirdData.close()
+  await thirdCtx.fiber.dispose()
+})
+
+test('自动模式真实 JSONL 重开保留创建时间且恢复事件不重复', async (t) => {
+  const root = await mkdtemp(join(tmpdir(), 'kimi-lifeafter-auto-persistence-'))
+  const id = 'kimi-lifeafter-auto-jsonl'
+  const contexts = []
+  t.after(async () => {
+    for (const ctx of contexts.reverse()) await ctx.fiber.dispose()
+    await rm(root, { recursive: true, force: true })
+  })
+  const open = async () => {
+    const ctx = await persistedContext(root)
+    contexts.push(ctx)
+    return ctx
+  }
+
+  const firstCtx = await open()
+  const firstData = await firstCtx.sessionData.create(id)
+  const firstSession = Session.fromData(firstData, { mode: 'create' })
+  const started = new SessionGatherStore().start(firstSession, {
+    items: [{ name: '木头', target: 2, route: [{ type: 'screen' }] }],
+    autopilot: {
+      app: 'com.netease.mrzh', role: 'member', startupRoute: [{ type: 'screen' }],
+      recoveryRoute: [{ type: 'screen' }], acceptRoute: [{ type: 'screen' }],
+    },
+  })
+  await firstData.flush()
+  await firstData.close()
+  await firstCtx.fiber.dispose()
+
+  const secondCtx = await open()
+  const secondData = await secondCtx.sessionData.open(id, { mode: 'write' })
+  const secondSession = Session.fromData(secondData, { mode: 'restore' })
+  const recovered = new SessionGatherStore().status(secondSession)
+  assert.equal(recovered.status, 'running')
+  assert.equal(recovered.phase, 'recovery')
+  assert.equal(recovered.createdAt, started.createdAt)
+  assert.deepEqual(gatherOperations(secondSession), ['start', 'recover'])
+  await secondData.flush()
+  await secondData.close()
+  await secondCtx.fiber.dispose()
+
+  const thirdCtx = await open()
+  const thirdData = await thirdCtx.sessionData.open(id, { mode: 'write' })
+  const thirdSession = Session.fromData(thirdData, { mode: 'restore' })
+  const restoredAgain = new SessionGatherStore().status(thirdSession)
+  assert.equal(restoredAgain.phase, 'recovery')
+  assert.equal(restoredAgain.createdAt, started.createdAt)
+  assert.deepEqual(gatherOperations(thirdSession), ['start', 'recover'])
   await thirdData.close()
   await thirdCtx.fiber.dispose()
 })

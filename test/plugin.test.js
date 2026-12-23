@@ -40,22 +40,22 @@ test('apply 使用真实 defineTool 注册工具和原生卡片', async (t) => {
   const session = await createUnpublishedSession(memoryCtx, { id: 'lifeafter-plugin-apply' })
   t.after(() => memoryCtx.fiber.dispose())
   const registered = []
-  assert.equal(name, 'lifeafter-gather')
+  assert.equal(name, 'kimi-lifeafter-gather')
   assert.deepEqual(inject, ['tools'])
   apply({ tools: { register: definition => registered.push(definition) } })
   assert.equal(registered.length, 1)
   const tool = registered[0]
-  assert.equal(tool.name, 'lifeafter_gather')
+  assert.equal(tool.name, 'kimi_lifeafter_gather')
   assert.equal(tool.host, 'independent')
 
   const empty = await call(tool, { operation: 'status' }, session)
   assert.equal(empty.status, 'stopped')
   const started = await call(tool, startArgs(), session)
   const meta = tool.output.presentationMeta(startArgs(), started)
-  assert.equal(meta['dsh-go/view'].title, '明日之后采集清单')
+  assert.equal(meta['dsh-go/view'].title, '明日采集 · Kimi')
   assert.ok(Buffer.byteLength(JSON.stringify(meta['dsh-go/view']), 'utf8') < 8192)
   assert.match(tool.output.render(startArgs(), started)[0].text, /mcp__phone__screen/)
-  assert.match(tool.description, /不得按动作次数估算/)
+  assert.match(tool.description, /不能按动作次数估算/)
 })
 
 test('真实工具完成取图、点按回报、观察达标的端到端模拟', async () => {
@@ -123,9 +123,9 @@ test('原生卡片进度截断到目标值，且超过 12 项仍在组件预算�
     action: { token: 't', kind: 'tap', tool: 'mcp__phone__tap_xy', arguments: {}, item: '资源1', step: 0, forGesture: false },
   }
   const view = gatherView(value)
-  assert.equal(view.children.length, 16)
-  assert.equal(view.children[1].value, 200)
-  assert.equal(view.children[1].max, 200)
+  assert.equal(view.children.length, 17)
+  assert.equal(view.children[2].value, 200)
+  assert.equal(view.children[2].max, 200)
   assert.ok(Buffer.byteLength(JSON.stringify(view), 'utf8') < 8192)
 })
 

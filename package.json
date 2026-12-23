@@ -1,8 +1,8 @@
 {
-  "name": "dsh-go-lifeafter-gather",
-  "version": "0.3.0",
+  "name": "dsh-go-lifeafter-gather-kimi",
+  "version": "0.4.0",
   "private": true,
-  "description": "明日之后采集清单：通过 DSHgo 原生手机工具执行经截图校准的路线，以观察到的数量核对进度并在异常时停止。",
+  "description": "Kimi 版明日之后自动采集：自动启动登录恢复、双号组队、清怪、背包邮寄及真实数量核对。",
   "type": "module",
   "main": "./lib/index.js",
   "exports": {
@@ -48,34 +48,34 @@
   "dshGo": {
     "v": 1,
     "title": {
-      "zh": "明日采集",
-      "en": "LifeAfter Gather"
+      "zh": "明日采集 Kimi",
+      "en": "LifeAfter Gather Kimi"
     },
     "icon": "list",
     "contributes": {
       "composer.actions": [
         {
-          "id": "new-checklist",
+          "id": "kimi-new-checklist",
           "label": {
-            "zh": "采集清单",
-            "en": "Gathering"
+            "zh": "Kimi 采集清单",
+            "en": "Kimi Add"
           },
           "icon": "add",
           "effect": {
             "type": "insert",
-            "text": "使用 lifeafter_gather 创建《明日之后》采集清单。先调用 mcp__phone__screen（image:true、detail:true）读取真实截图；若能取图，根据原截图像素校准每种资源的路线后 start。不要猜坐标。若无法取得截图或 observation，说明限制并让我提供坐标与资源数量，不要尝试点按。"
+            "text": "使用 kimi_lifeafter_gather 创建《明日之后》自动采集清单。先调用 mcp__phone__screen（image:true、detail:true）确认真实画面；使用 autopilot，明确 role 为 leader（大号清怪）或 member（小号接受邀请），member 默认等待 600 秒后独立采集。items 的 route 可设为 [{type:'plan'}]，由你按截图规划坐标。配置 mailItems 邮寄闲置资源，当前采集目标不能邮寄。不要猜坐标、数量或登录状态；验证码、权限和账号风控必须交人工。"
           }
         },
         {
-          "id": "continue-checklist",
+          "id": "kimi-continue-checklist",
           "label": {
-            "zh": "继续采集",
-            "en": "Continue"
+            "zh": "Kimi 继续采集",
+            "en": "Kimi Run"
           },
           "icon": "play",
           "effect": {
             "type": "insert",
-            "text": "调用 lifeafter_gather 的 status 查看当前采集清单；若是 running，严格执行当前 action 并 report，若是 paused 或 needs_user，先向我说明停止原因，得到我确认后再 resume。"
+            "text": "调用 kimi_lifeafter_gather 的 status 查看当前清单；running 时严格执行当前 action 并 report，遵守 notBefore，screen/plan 时回报真实 ui。自动模式出现掉线、登录或失败会按返回的 recovery 路线自行恢复；只有 needs_user 才向我说明原因并请求接管，处理后 resume。"
           }
         }
       ]
