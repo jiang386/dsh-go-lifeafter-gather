@@ -56,6 +56,7 @@ test('apply 使用真实 defineTool 注册工具和原生卡片', async (t) => {
   assert.ok(Buffer.byteLength(JSON.stringify(meta['dsh-go/view']), 'utf8') < 8192)
   assert.match(tool.output.render(startArgs(), started)[0].text, /mcp__phone__screen/)
   assert.match(tool.description, /不能按动作次数估算/)
+  assert.match(tool.description, /光效闪动只是正常视觉效果/)
 })
 
 test('真实工具完成取图、点按回报、观察达标的端到端模拟', async () => {

@@ -63,7 +63,7 @@
           "icon": "add",
           "effect": {
             "type": "insert",
-            "text": "使用 kimi_lifeafter_gather 创建《明日之后》自动采集清单。先调用 mcp__phone__screen（image:true、detail:true）确认真实画面；使用 autopilot，明确 role 为 leader（大号清怪）或 member（小号接受邀请），member 默认等待 600 秒后独立采集。items 的 route 可设为 [{type:'plan'}]，由你按截图规划坐标。配置 mailItems 邮寄闲置资源，当前采集目标不能邮寄。不要猜坐标、数量或登录状态；验证码、权限和账号风控必须交人工。"
+            "text": "使用 kimi_lifeafter_gather 创建《明日之后》自动采集清单。先调用 mcp__phone__screen（image:true、detail:true）确认真实画面；使用 autopilot，明确 role 为 leader（大号清怪）或 member（小号接受邀请），member 未入队时默认等待 600 秒，旗标人数达到 2 立即开始。items 的 route 可设为 [{type:'plan'}]，由你按截图规划坐标。配置 mailItems 邮寄闲置资源，当前采集目标不能邮寄。不要猜坐标、数量或登录状态；验证码、权限和账号风控必须交人工。"
           }
         },
         {

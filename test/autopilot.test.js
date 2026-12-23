@@ -65,6 +65,24 @@ test('planned 禁止嵌套 plan，失败时保留原 token', () => {
   assert.equal(run.snapshot().action.token, token)
 })
 
+test('任务栏滑动后可用末尾 plan 重新取图规划', () => {
+  const run = new GatherRun({
+    items: [{ name: '木头', target: 2, route: [tap] }],
+    autopilot: autoConfig('solo', { startupRoute: [plan] }),
+  }, 'auto-scroll-plan', () => 0)
+  const swipe = {
+    type: 'swipe', x: 250, y: 245, x2: 250, y2: 120, durationMs: 400,
+  }
+  const waitingSwipe = report(run, { observation: 's1', planned: [swipe, plan] })
+  assert.equal(waitingSwipe.action.kind, 'screen')
+  const swiping = report(run, { observation: 's2' })
+  assert.equal(swiping.action.kind, 'swipe')
+  assert.equal(swiping.action.arguments.duration_ms, 400)
+  const replanned = report(run)
+  assert.equal(replanned.action.kind, 'plan')
+  assert.equal(replanned.action.tool, 'mcp__phone__screen')
+})
+
 test('小号等待邀请，10 分钟到期后不再等待并独立采集', () => {
   const { run, setNow } = createAuto('member')
   let view = report(run, { ui: { state: 'ready' } })
@@ -91,6 +109,15 @@ test('小号发现邀请立即接受，确认入队后采集', () => {
   const joined = report(run, { ui: { team: 'joined' } })
   assert.equal(joined.phase, 'gather')
   assert.equal(joined.teamStatus, 'joined')
+})
+
+test('队伍旗标显示两人立即开始，不再等待组队超时', () => {
+  const { run } = createAuto('member')
+  report(run, { ui: { state: 'ready' } })
+  const started = report(run, { ui: { teamSize: 2 } })
+  assert.equal(started.phase, 'gather')
+  assert.equal(started.teamStatus, 'joined')
+  assert.match(started.message, /旗标显示 2 人|立即开始/)
 })
 
 test('大号依次执行邀请、清怪和采集阶段', () => {
