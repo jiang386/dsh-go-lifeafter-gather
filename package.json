@@ -1,0 +1,84 @@
+{
+  "name": "dsh-go-lifeafter-gather",
+  "version": "0.3.0",
+  "private": true,
+  "description": "明日之后采集清单：通过 DSHgo 原生手机工具执行经截图校准的路线，以观察到的数量核对进度并在异常时停止。",
+  "type": "module",
+  "main": "./lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./model": "./lib/model.js",
+    "./session-store": "./lib/session-store.js",
+    "./view": "./lib/view.js",
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.19",
+    "dsh": ">=0.2.3-alpha.3 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh-session-store": ">=0.2.3-alpha.3 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0",
+    "@deepseek-ai/dsh-tools": ">=0.2.1-rc.2 <0.3.0-0 || >=0.3.0-alpha.1 <0.4.0-0"
+  },
+  "devDependencies": {
+    "@deepseek-ai/cordis": "~4.2.0",
+    "@deepseek-ai/dsh-agent-loop-testkit": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-session-data-persisted": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-session-persistence-jsonl": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-session-projection": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-session-store": "0.3.0-rc.2",
+    "@deepseek-ai/dsh-system-prompt": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-tool-registry-native": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-tool-testkit": "^0.3.0-rc.2",
+    "@deepseek-ai/dsh-tools": "0.3.0-rc.2"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dshGo": {
+    "v": 1,
+    "title": {
+      "zh": "明日采集",
+      "en": "LifeAfter Gather"
+    },
+    "icon": "list",
+    "contributes": {
+      "composer.actions": [
+        {
+          "id": "new-checklist",
+          "label": {
+            "zh": "采集清单",
+            "en": "Gathering"
+          },
+          "icon": "add",
+          "effect": {
+            "type": "insert",
+            "text": "使用 lifeafter_gather 创建《明日之后》采集清单。先调用 mcp__phone__screen（image:true、detail:true）读取真实截图；若能取图，根据原截图像素校准每种资源的路线后 start。不要猜坐标。若无法取得截图或 observation，说明限制并让我提供坐标与资源数量，不要尝试点按。"
+          }
+        },
+        {
+          "id": "continue-checklist",
+          "label": {
+            "zh": "继续采集",
+            "en": "Continue"
+          },
+          "icon": "play",
+          "effect": {
+            "type": "insert",
+            "text": "调用 lifeafter_gather 的 status 查看当前采集清单；若是 running，严格执行当前 action 并 report，若是 paused 或 needs_user，先向我说明停止原因，得到我确认后再 resume。"
+          }
+        }
+      ]
+    }
+  }
+}
